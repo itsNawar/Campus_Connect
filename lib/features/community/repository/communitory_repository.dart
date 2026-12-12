@@ -69,6 +69,17 @@ class CommunityRepository {
     });
   }
 
+  Stream<List<Community>> getAllCommunities() {
+    return _communities.snapshots().map((event) {
+      final communities = event.docs
+          .map((doc) => Community.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+      communities
+          .sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      return communities;
+    });
+  }
+
   Stream<Community> getCommunityByName(String name) {
     return _communities.doc(name).snapshots().map(
         (event) => Community.fromMap(event.data() as Map<String, dynamic>));
@@ -85,24 +96,16 @@ class CommunityRepository {
   }
 
   Stream<List<Community>> searchCommunity(String query) {
-    return _communities
-        .where(
-          'name',
-          isGreaterThanOrEqualTo: query.isEmpty ? 0 : query,
-          isLessThan: query.isEmpty
-              ? null
-              : query.substring(0, query.length - 1) +
-                  String.fromCharCode(
-                    query.codeUnitAt(query.length - 1) + 1,
-                  ),
-        )
-        .snapshots()
-        .map((event) {
-      List<Community> communities = [];
-      for (var community in event.docs) {
-        communities
-            .add(Community.fromMap(community.data() as Map<String, dynamic>));
-      }
+    return _communities.snapshots().map((event) {
+      final cleanQuery = query.trim().toLowerCase();
+      final communities = event.docs
+          .map((e) => Community.fromMap(e.data() as Map<String, dynamic>))
+          .where((community) =>
+              cleanQuery.isEmpty ||
+              community.name.toLowerCase().contains(cleanQuery))
+          .toList();
+      communities
+          .sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       return communities;
     });
   }
@@ -122,17 +125,18 @@ class CommunityRepository {
   Stream<List<Post>> getCommunityPosts(String name) {
     return _posts
         .where('communityName', isEqualTo: name)
-        .orderBy('createdAt', descending: true)
         .snapshots()
-        .map(
-          (event) => event.docs
-              .map(
-                (e) => Post.fromMap(
-                  e.data() as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
-        );
+        .map((event) {
+      final posts = event.docs
+          .map(
+            (e) => Post.fromMap(
+              e.data() as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return posts;
+    });
   }
 
   CollectionReference get _posts =>

@@ -10,9 +10,7 @@ import 'package:campus_connect/models/community_model.dart';
 import 'package:campus_connect/models/post_model.dart';
 
 final postRepositoryProvider = Provider((ref) {
-  return PostRepository(
-    firestore: ref.watch(firestoreProvider),
-  );
+  return PostRepository(firestore: ref.watch(firestoreProvider));
 });
 
 class PostRepository {
@@ -38,36 +36,39 @@ class PostRepository {
   }
 
   Stream<List<Post>> fetchUserPosts(List<Community> communities) {
+    final communityNames = communities.map((e) => e.name).toList();
+    if (communityNames.isEmpty) {
+      return Stream.value([]);
+    }
+
     return _posts
-        .where('communityName',
-            whereIn: communities.map((e) => e.name).toList())
-        .orderBy('createdAt', descending: true)
+        .where('communityName', whereIn: communityNames)
         .snapshots()
-        .map(
-          (event) => event.docs
-              .map(
-                (e) => Post.fromMap(
-                  e.data() as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
-        );
+        .map((event) {
+      final posts = event.docs
+          .map(
+            (e) => Post.fromMap(
+              e.data() as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return posts;
+    });
   }
 
   Stream<List<Post>> fetchGuestPosts() {
-    return _posts
-        .orderBy('createdAt', descending: true)
-        .limit(10)
-        .snapshots()
-        .map(
-          (event) => event.docs
-              .map(
-                (e) => Post.fromMap(
-                  e.data() as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
-        );
+    return _posts.limit(10).snapshots().map((event) {
+      final posts = event.docs
+          .map(
+            (e) => Post.fromMap(
+              e.data() as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return posts;
+    });
   }
 
   FutureVoid deletePost(Post post) async {
@@ -117,10 +118,9 @@ class PostRepository {
   }
 
   Stream<Post> getPostById(String postId) {
-    return _posts
-        .doc(postId)
-        .snapshots()
-        .map((event) => Post.fromMap(event.data() as Map<String, dynamic>));
+    return _posts.doc(postId).snapshots().map(
+          (event) => Post.fromMap(event.data() as Map<String, dynamic>),
+        );
   }
 
   FutureVoid addComment(Comment comment) async {
@@ -140,17 +140,18 @@ class PostRepository {
   Stream<List<Comment>> getCommentsOfPost(String postId) {
     return _comments
         .where('postId', isEqualTo: postId)
-        .orderBy('createdAt', descending: true)
         .snapshots()
-        .map(
-          (event) => event.docs
-              .map(
-                (e) => Comment.fromMap(
-                  e.data() as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
-        );
+        .map((event) {
+      final comments = event.docs
+          .map(
+            (e) => Comment.fromMap(
+              e.data() as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      comments.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return comments;
+    });
   }
 
   FutureVoid awardPost(Post post, String award, String senderId) async {

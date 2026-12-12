@@ -27,6 +27,9 @@ dependencies:
   uuid: ^3.0.6
   any_link_preview: ^2.0.9
   image_picker: ^0.8.7+5
+  flutter_local_notifications: ^13.0.0
+  mobile_scanner: ^2.1.0
+  qr_flutter: ^4.0.0
 
 dev_dependencies:
   flutter_test:

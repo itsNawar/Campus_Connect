@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:campus_connect/core/utils.dart';
 import 'package:campus_connect/features/auth/repository/auth_repository.dart';
+import 'package:campus_connect/features/community/controller/community_controller.dart';
+import 'package:campus_connect/features/post/controller/post_controller.dart';
 import 'package:campus_connect/models/user_model.dart';
 
 final userProvider = StateProvider<UserModel?>((ref) => null);
@@ -19,7 +21,8 @@ final authStateChangeProvider = StreamProvider((ref) {
   return authController.authStateChange;
 });
 
-final getUserDataProvider = StreamProvider.family((ref, String uid) {
+final getUserDataProvider =
+    StreamProvider.autoDispose.family((ref, String uid) {
   final authController = ref.watch(authControllerProvider.notifier);
   return authController.getUserData(uid);
 });
@@ -33,9 +36,15 @@ class AuthController extends StateNotifier<bool> {
     required Ref ref,
   })  : _authRepository = authRepository,
         _ref = ref,
-        super(false); // loading state
+        super(false);
 
   Stream<User?> get authStateChange => _authRepository.authStateChange;
+
+  void _refreshUserStreams() {
+    _ref.invalidate(userCommunitiesProvider);
+    _ref.invalidate(userPostsProvider);
+    _ref.invalidate(guestPostsProvider);
+  }
 
   void signInWithGoogle(BuildContext context, bool isFromLogin,
       {String? role}) async {
@@ -45,8 +54,10 @@ class AuthController extends StateNotifier<bool> {
     state = false;
     user.fold(
       (l) => showSnackBar(context, l.message),
-      (userModel) =>
-          _ref.read(userProvider.notifier).update((state) => userModel),
+      (userModel) {
+        _ref.read(userProvider.notifier).update((state) => userModel);
+        _refreshUserStreams();
+      },
     );
   }
 
@@ -91,8 +102,10 @@ class AuthController extends StateNotifier<bool> {
     state = false;
     res.fold(
       (l) => showSnackBar(context, l.message),
-      (userModel) =>
-          _ref.read(userProvider.notifier).update((state) => userModel),
+      (userModel) {
+        _ref.read(userProvider.notifier).update((state) => userModel);
+        _refreshUserStreams();
+      },
     );
   }
 
@@ -109,6 +122,8 @@ class AuthController extends StateNotifier<bool> {
   }
 
   void logout() async {
-    _authRepository.logOut();
+    _ref.read(userProvider.notifier).update((state) => null);
+    _refreshUserStreams();
+    await _authRepository.logOut();
   }
 }

@@ -16,7 +16,8 @@ class CommunityListDrawer extends ConsumerWidget {
   }
 
   void navigateToCommunity(BuildContext context, Community community) {
-    Routemaster.of(context).push('/r/${community.name}');
+    Navigator.of(context).pop();
+    Routemaster.of(context).push('/${community.name}');
   }
 
   @override
@@ -35,30 +36,104 @@ class CommunityListDrawer extends ConsumerWidget {
                     leading: const Icon(Icons.add),
                     onTap: () => navigateToCreateCommunity(context),
                   ),
-            if (!isGuest)
-              ref.watch(userCommunitiesProvider).when(
-                    data: (communities) => Expanded(
-                      child: ListView.builder(
-                        itemCount: communities.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final community = communities[index];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage: NetworkImage(community.avatar),
+            const Divider(),
+            Expanded(
+              child: ref.watch(allCommunitiesProvider).when(
+                    data: (allCommunities) {
+                      if (allCommunities.isEmpty) {
+                        return const Center(
+                          child: Text('No communities created yet.'),
+                        );
+                      }
+
+                      final joinedCommunities = allCommunities
+                          .where((c) => c.members.contains(user.uid))
+                          .toList();
+                      final otherCommunities = allCommunities
+                          .where((c) => !c.members.contains(user.uid))
+                          .toList();
+
+                      return ListView(
+                        children: [
+                          if (!isGuest && joinedCommunities.isNotEmpty) ...[
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              child: Text(
+                                'MY COMMUNITIES',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey,
+                                ),
+                              ),
                             ),
-                            title: Text('r/${community.name}'),
-                            onTap: () {
-                              navigateToCommunity(context, community);
-                            },
-                          );
-                        },
-                      ),
-                    ),
+                            ...joinedCommunities.map(
+                              (community) => ListTile(
+                                leading: CircleAvatar(
+                                  backgroundImage:
+                                      NetworkImage(community.avatar),
+                                ),
+                                title: Text(community.name),
+                                subtitle: Text(
+                                  '${community.members.length} ${community.members.length == 1 ? 'member' : 'members'}',
+                                ),
+                                onTap: () =>
+                                    navigateToCommunity(context, community),
+                              ),
+                            ),
+                            const Divider(),
+                          ],
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                            child: Text(
+                              'ALL CAMPUS COMMUNITIES',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                          ...(isGuest ? allCommunities : otherCommunities).map(
+                            (community) => ListTile(
+                              leading: CircleAvatar(
+                                backgroundImage: NetworkImage(community.avatar),
+                              ),
+                              title: Text(community.name),
+                              subtitle: Text(
+                                '${community.members.length} ${community.members.length == 1 ? 'member' : 'members'}',
+                              ),
+                              trailing: isGuest
+                                  ? null
+                                  : OutlinedButton(
+                                      onPressed: () => ref
+                                          .read(communityControllerProvider
+                                              .notifier)
+                                          .joinCommunity(community, context),
+                                      child: const Text('Join'),
+                                    ),
+                              onTap: () =>
+                                  navigateToCommunity(context, community),
+                            ),
+                          ),
+                          if (!isGuest && otherCommunities.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Text(
+                                'You have joined all available campus communities!',
+                                style:
+                                    TextStyle(color: Colors.grey, fontSize: 13),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                     error: (error, stackTrace) => ErrorText(
                       error: error.toString(),
                     ),
                     loading: () => const Loader(),
                   ),
+            ),
           ],
         ),
       ),

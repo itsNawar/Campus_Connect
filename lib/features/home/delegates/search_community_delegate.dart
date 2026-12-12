@@ -28,25 +28,39 @@ class SearchCommunityDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    return const SizedBox();
+    return _buildCommunityList(context);
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
+    return _buildCommunityList(context);
+  }
+
+  Widget _buildCommunityList(BuildContext context) {
     return ref.watch(searchCommunityProvider(query)).when(
-          data: (communites) => ListView.builder(
-            itemCount: communites.length,
-            itemBuilder: (BuildContext context, int index) {
-              final community = communites[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundImage: NetworkImage(community.avatar),
-                ),
-                title: Text('r/${community.name}'),
-                onTap: () => navigateToCommunity(context, community.name),
+          data: (communities) {
+            if (communities.isEmpty) {
+              return const Center(
+                child: Text('No matching communities found.'),
               );
-            },
-          ),
+            }
+            return ListView.builder(
+              itemCount: communities.length,
+              itemBuilder: (BuildContext context, int index) {
+                final community = communities[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundImage: NetworkImage(community.avatar),
+                  ),
+                  title: Text(community.name),
+                  subtitle: Text(
+                    '${community.members.length} ${community.members.length == 1 ? 'member' : 'members'}',
+                  ),
+                  onTap: () => navigateToCommunity(context, community.name),
+                );
+              },
+            );
+          },
           error: (error, stackTrace) => ErrorText(
             error: error.toString(),
           ),

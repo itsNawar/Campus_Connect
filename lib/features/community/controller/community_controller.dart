@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,9 +13,21 @@ import 'package:campus_connect/models/community_model.dart';
 import 'package:campus_connect/models/post_model.dart';
 import 'package:routemaster/routemaster.dart';
 
-final userCommunitiesProvider = StreamProvider((ref) {
+final userCommunitiesProvider = StreamProvider.autoDispose((ref) {
+  final user = ref.watch(userProvider);
+  if (user == null) {
+    return Stream.value(<Community>[]);
+  }
   final communityController = ref.watch(communityControllerProvider.notifier);
   return communityController.getUserCommunities();
+});
+
+final allCommunitiesProvider = StreamProvider.autoDispose((ref) {
+  final user = ref.watch(userProvider);
+  if (user == null) {
+    return Stream.value(<Community>[]);
+  }
+  return ref.watch(communityControllerProvider.notifier).getAllCommunities();
 });
 
 final communityControllerProvider =
@@ -30,17 +41,20 @@ final communityControllerProvider =
   );
 });
 
-final getCommunityByNameProvider = StreamProvider.family((ref, String name) {
+final getCommunityByNameProvider =
+    StreamProvider.autoDispose.family((ref, String name) {
   return ref
       .watch(communityControllerProvider.notifier)
       .getCommunityByName(name);
 });
 
-final searchCommunityProvider = StreamProvider.family((ref, String query) {
+final searchCommunityProvider =
+    StreamProvider.autoDispose.family((ref, String query) {
   return ref.watch(communityControllerProvider.notifier).searchCommunity(query);
 });
 
-final getCommunityPostsProvider = StreamProvider.family((ref, String name) {
+final getCommunityPostsProvider =
+    StreamProvider.autoDispose.family((ref, String name) {
   return ref.read(communityControllerProvider.notifier).getCommunityPosts(name);
 });
 
@@ -101,6 +115,10 @@ class CommunityController extends StateNotifier<bool> {
     return _communityRepository.getUserCommunities(uid);
   }
 
+  Stream<List<Community>> getAllCommunities() {
+    return _communityRepository.getAllCommunities();
+  }
+
   Stream<Community> getCommunityByName(String name) {
     return _communityRepository.getCommunityByName(name);
   }
@@ -115,7 +133,6 @@ class CommunityController extends StateNotifier<bool> {
   }) async {
     state = true;
     if (profileFile != null || profileWebFile != null) {
-      // communities/profile/memes
       final res = await _storageRepository.storeFile(
         path: 'communities/profile',
         id: community.name,
@@ -129,7 +146,6 @@ class CommunityController extends StateNotifier<bool> {
     }
 
     if (bannerFile != null || bannerWebFile != null) {
-      // communities/banner/memes
       final res = await _storageRepository.storeFile(
         path: 'communities/banner',
         id: community.name,

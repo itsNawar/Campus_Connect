@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -43,17 +42,19 @@ class _AddPostTypeScreenState extends ConsumerState<AddPostTypeScreen> {
   }
 
   void selectBannerImage() async {
-    final res = await pickImage();
+    final res = await showImageSourcePicker(context);
 
     if (res != null) {
       if (kIsWeb) {
+        final bytes = await res.readAsBytes();
         setState(() {
-          bannerWebFile = res.files.first.bytes;
+          bannerWebFile = bytes;
+        });
+      } else {
+        setState(() {
+          bannerFile = res;
         });
       }
-      setState(() {
-        bannerFile = File(res.files.first.path!);
-      });
     }
   }
 
@@ -133,7 +134,7 @@ class _AddPostTypeScreenState extends ConsumerState<AddPostTypeScreen> {
                           radius: const Radius.circular(10),
                           dashPattern: const [10, 4],
                           strokeCap: StrokeCap.round,
-                          color: currentTheme.textTheme.bodyText2!.color!,
+                          color: currentTheme.textTheme.bodyMedium!.color!,
                           child: Container(
                             width: double.infinity,
                             height: 150,

@@ -7,6 +7,7 @@ import 'package:campus_connect/features/auth/controlller/auth_controller.dart';
 import 'package:campus_connect/features/home/delegates/search_community_delegate.dart';
 import 'package:campus_connect/features/home/drawers/community_list_drawer.dart';
 import 'package:campus_connect/features/home/drawers/profile_drawer.dart';
+import 'package:campus_connect/features/notifications/controller/notifications_controller.dart';
 import 'package:campus_connect/theme/pallete.dart';
 import 'package:routemaster/routemaster.dart';
 
@@ -39,6 +40,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final user = ref.watch(userProvider)!;
     final isGuest = !user.isAuthenticated;
     final currentTheme = ref.watch(themeNotifierProvider);
+    final liveUser = ref.watch(getUserDataProvider(user.uid)).value ?? user;
+    final pendingFriendCount = liveUser.friendRequests.length;
+
+    final notifications = ref.watch(userNotificationsProvider).value ?? [];
+    final unreadNotificationCount =
+        notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -58,6 +65,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
             icon: const Icon(Icons.search),
           ),
+          if (!isGuest)
+            IconButton(
+              tooltip: 'Scan QR Code',
+              onPressed: () {
+                Routemaster.of(context).push('/qr-scan');
+              },
+              icon: const Icon(Icons.qr_code_scanner),
+            ),
+          if (!isGuest)
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Connect Friends',
+                  onPressed: () {
+                    Routemaster.of(context).push('/friends');
+                  },
+                  icon: const Icon(Icons.people_outline),
+                ),
+                if (pendingFriendCount > 0)
+                  Positioned(
+                    right: 8,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Pallete.redColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '$pendingFriendCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          if (!isGuest)
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () {
+                    Routemaster.of(context).push('/notifications');
+                  },
+                  icon: const Icon(Icons.notifications_outlined),
+                ),
+                if (unreadNotificationCount > 0)
+                  Positioned(
+                    right: 8,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Pallete.redColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '$unreadNotificationCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           IconButton(
             onPressed: () {
               Routemaster.of(context).push('/add-post');
@@ -67,7 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Builder(builder: (context) {
             return IconButton(
               icon: CircleAvatar(
-                backgroundImage: NetworkImage(user.profilePic),
+                backgroundImage: NetworkImage(liveUser.profilePic),
               ),
               onPressed: () => displayEndDrawer(context),
             );

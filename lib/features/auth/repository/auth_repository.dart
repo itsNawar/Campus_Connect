@@ -37,8 +37,12 @@ class AuthRepository {
 
   Stream<User?> get authStateChange => _auth.authStateChanges();
 
+  // Temporarily allows any valid email for multi-account testing.
+  // To re-enable EDU restriction later, change to:
+  // return email.trim().toLowerCase().endsWith('@eastdelta.edu.bd');
   bool _isEduEmail(String email) {
-    return email.trim().toLowerCase().endsWith('@eastdelta.edu.bd');
+    final clean = email.trim().toLowerCase();
+    return clean.contains('@') && clean.contains('.');
   }
 
   /// Auto-detects role if not explicitly selected:
@@ -64,7 +68,7 @@ class AuthRepository {
       if (!_isEduEmail(googleUser.email)) {
         await _googleSignIn.signOut();
         return left(
-          Failure('Access denied: Only @eastdelta.edu.bd emails are allowed.'),
+          Failure('Please enter a valid email address.'),
         );
       }
 
@@ -123,7 +127,7 @@ class AuthRepository {
       final cleanEmail = email.trim().toLowerCase();
       if (!_isEduEmail(cleanEmail)) {
         return left(
-          Failure('Only @eastdelta.edu.bd institutional emails can register.'),
+          Failure('Please enter a valid email address.'),
         );
       }
 
@@ -170,7 +174,7 @@ class AuthRepository {
     try {
       final cleanEmail = email.trim().toLowerCase();
       if (!_isEduEmail(cleanEmail)) {
-        return left(Failure('Only @eastdelta.edu.bd emails are allowed.'));
+        return left(Failure('Please enter a valid email address.'));
       }
 
       final userCredential = await _auth.signInWithEmailAndPassword(
@@ -224,7 +228,7 @@ class AuthRepository {
     try {
       final cleanEmail = email.trim().toLowerCase();
       if (!_isEduEmail(cleanEmail)) {
-        return left(Failure('Enter a valid @eastdelta.edu.bd email address.'));
+        return left(Failure('Enter a valid email address.'));
       }
       await _auth.sendPasswordResetEmail(email: cleanEmail);
       return right(null);
@@ -241,7 +245,7 @@ class AuthRepository {
         );
   }
 
-  void logOut() async {
+  Future<void> logOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();
   }

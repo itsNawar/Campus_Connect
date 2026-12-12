@@ -6,6 +6,7 @@ import 'package:campus_connect/core/enums/enums.dart';
 import 'package:campus_connect/core/providers/storage_repository_provider.dart';
 import 'package:campus_connect/core/utils.dart';
 import 'package:campus_connect/features/auth/controlller/auth_controller.dart';
+import 'package:campus_connect/features/notifications/controller/notifications_controller.dart';
 import 'package:campus_connect/features/post/repository/post_repository.dart';
 import 'package:campus_connect/features/user_profile/controller/user_profile_controller.dart';
 import 'package:campus_connect/models/comment_model.dart';
@@ -26,22 +27,28 @@ final postControllerProvider =
 });
 
 final userPostsProvider =
-    StreamProvider.family((ref, List<Community> communities) {
+    StreamProvider.autoDispose.family((ref, List<Community> communities) {
+  final user = ref.watch(userProvider);
+  if (user == null) {
+    return Stream.value(<Post>[]);
+  }
   final postController = ref.watch(postControllerProvider.notifier);
   return postController.fetchUserPosts(communities);
 });
 
-final guestPostsProvider = StreamProvider((ref) {
+final guestPostsProvider = StreamProvider.autoDispose((ref) {
   final postController = ref.watch(postControllerProvider.notifier);
   return postController.fetchGuestPosts();
 });
 
-final getPostByIdProvider = StreamProvider.family((ref, String postId) {
+final getPostByIdProvider =
+    StreamProvider.autoDispose.family((ref, String postId) {
   final postController = ref.watch(postControllerProvider.notifier);
   return postController.getPostById(postId);
 });
 
-final getPostCommentsProvider = StreamProvider.family((ref, String postId) {
+final getPostCommentsProvider =
+    StreamProvider.autoDispose.family((ref, String postId) {
   final postController = ref.watch(postControllerProvider.notifier);
   return postController.fetchPostComments(postId);
 });
@@ -200,8 +207,19 @@ class PostController extends StateNotifier<bool> {
   }
 
   void upvote(Post post) async {
-    final uid = _ref.read(userProvider)!.uid;
-    _postRepository.upvote(post, uid);
+    final user = _ref.read(userProvider)!;
+    final isRemovingUpvote = post.upvotes.contains(user.uid);
+    _postRepository.upvote(post, user.uid);
+
+    if (!isRemovingUpvote) {
+      _ref.read(notificationsControllerProvider.notifier).sendNotification(
+            recipientUid: post.uid,
+            type: 'upvote',
+            title: 'Post Upvoted',
+            body: '${user.name} upvoted "${post.title}"',
+            postId: post.id,
+          );
+    }
   }
 
   void downvote(Post post) async {
@@ -232,7 +250,15 @@ class PostController extends StateNotifier<bool> {
     _ref
         .read(userProfileControllerProvider.notifier)
         .updateUserKarma(UserKarma.comment);
-    res.fold((l) => showSnackBar(context, l.message), (r) => null);
+    res.fold((l) => showSnackBar(context, l.message), (r) {
+      _ref.read(notificationsControllerProvider.notifier).sendNotification(
+            recipientUid: post.uid,
+            type: 'comment',
+            title: 'New Comment',
+            body: '${user.name} commented on "${post.title}": $text',
+            postId: post.id,
+          );
+    });
   }
 
   void awardPost({
@@ -252,6 +278,13 @@ class PostController extends StateNotifier<bool> {
         state?.awards.remove(award);
         return state;
       });
+      _ref.read(notificationsControllerProvider.notifier).sendNotification(
+            recipientUid: post.uid,
+            type: 'award',
+            title: 'Post Awarded!',
+            body: '${user.name} gave an award to "${post.title}"',
+            postId: post.id,
+          );
       Routemaster.of(context).pop();
     });
   }

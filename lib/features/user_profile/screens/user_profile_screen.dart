@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:campus_connect/core/common/error_text.dart';
 import 'package:campus_connect/core/common/loader.dart';
 import 'package:campus_connect/core/common/post_card.dart';
+import 'package:campus_connect/core/constants/constants.dart';
 import 'package:campus_connect/features/auth/controlller/auth_controller.dart';
+import 'package:campus_connect/features/friends/controller/friends_controller.dart';
 import 'package:campus_connect/features/user_profile/controller/user_profile_controller.dart';
 import 'package:routemaster/routemaster.dart';
 
@@ -20,6 +22,9 @@ class UserProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.watch(userProvider)!;
+    final isOwnProfile = currentUser.uid == uid;
+
     return Scaffold(
       body: ref.watch(getUserDataProvider(uid)).when(
             data: (user) => NestedScrollView(
@@ -33,8 +38,12 @@ class UserProfileScreen extends ConsumerWidget {
                       children: [
                         Positioned.fill(
                           child: Image.network(
-                            user.banner,
+                            user.banner.isNotEmpty
+                                ? user.banner
+                                : Constants.bannerDefault,
                             fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                Container(color: Colors.blueGrey.shade800),
                           ),
                         ),
                         Container(
@@ -42,24 +51,83 @@ class UserProfileScreen extends ConsumerWidget {
                           padding:
                               const EdgeInsets.all(20).copyWith(bottom: 70),
                           child: CircleAvatar(
-                            backgroundImage: NetworkImage(user.profilePic),
+                            backgroundImage: NetworkImage(
+                              user.profilePic.isNotEmpty
+                                  ? user.profilePic
+                                  : Constants.avatarDefault,
+                            ),
                             radius: 45,
                           ),
                         ),
                         Container(
                           alignment: Alignment.bottomLeft,
                           padding: const EdgeInsets.all(20),
-                          child: OutlinedButton(
-                            onPressed: () => navigateToEditUser(context),
-                            style: ElevatedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 25),
-                            ),
-                            child: const Text('Edit Profile'),
-                          ),
+                          child: isOwnProfile
+                              ? OutlinedButton(
+                                  onPressed: () => navigateToEditUser(context),
+                                  style: ElevatedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 25),
+                                  ),
+                                  child: const Text('Edit Profile'),
+                                )
+                              : ref
+                                  .watch(getUserDataProvider(currentUser.uid))
+                                  .when(
+                                    data: (liveMe) {
+                                      final isFriend =
+                                          liveMe.friends.contains(user.uid);
+                                      final hasIncoming = liveMe.friendRequests
+                                          .contains(user.uid);
+                                      final hasSent = user.friendRequests
+                                          .contains(liveMe.uid);
+
+                                      if (isFriend) {
+                                        return OutlinedButton.icon(
+                                          onPressed: () => ref
+                                              .read(friendsControllerProvider
+                                                  .notifier)
+                                              .removeFriend(context, user.uid),
+                                          icon: const Icon(Icons.check),
+                                          label: const Text('Connected'),
+                                        );
+                                      } else if (hasIncoming) {
+                                        return ElevatedButton.icon(
+                                          onPressed: () => ref
+                                              .read(friendsControllerProvider
+                                                  .notifier)
+                                              .acceptFriendRequest(
+                                                  context, user.uid),
+                                          icon: const Icon(Icons.person_add),
+                                          label: const Text('Accept Request'),
+                                        );
+                                      } else if (hasSent) {
+                                        return OutlinedButton(
+                                          onPressed: () => ref
+                                              .read(friendsControllerProvider
+                                                  .notifier)
+                                              .cancelFriendRequest(
+                                                  context, user.uid),
+                                          child: const Text('Requested'),
+                                        );
+                                      } else {
+                                        return ElevatedButton.icon(
+                                          onPressed: () => ref
+                                              .read(friendsControllerProvider
+                                                  .notifier)
+                                              .sendFriendRequest(
+                                                  context, user.uid),
+                                          icon: const Icon(Icons.person_add),
+                                          label: const Text('Connect'),
+                                        );
+                                      }
+                                    },
+                                    error: (_, __) => const SizedBox.shrink(),
+                                    loading: () => const SizedBox.shrink(),
+                                  ),
                         ),
                       ],
                     ),
@@ -73,31 +141,35 @@ class UserProfileScreen extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'u/${user.name}',
+                                user.name,
                                 style: const TextStyle(
                                   fontSize: 19,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              Chip(
-                                label: Text(
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.blue),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
                                   user.role,
                                   style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                backgroundColor:
-                                    Colors.blueAccent.withOpacity(0.18),
-                                side:
-                                    const BorderSide(color: Colors.blueAccent),
                               ),
                             ],
                           ),
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
                             child: Text(
-                              '${user.karma} karma',
+                              '${user.karma} Campus Points  •  ${user.friends.length} Friends',
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -110,6 +182,14 @@ class UserProfileScreen extends ConsumerWidget {
               },
               body: ref.watch(getUserPostsProvider(uid)).when(
                     data: (data) {
+                      if (data.isEmpty) {
+                        return Center(
+                          child: Text(
+                            '${user.name} hasn\'t shared any posts yet.',
+                            style: const TextStyle(color: Colors.grey),
+                          ),
+                        );
+                      }
                       return ListView.builder(
                         itemCount: data.length,
                         itemBuilder: (BuildContext context, int index) {

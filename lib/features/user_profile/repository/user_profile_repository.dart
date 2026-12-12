@@ -2,13 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:campus_connect/core/constants/firebase_constants.dart';
-import 'package:campus_connect/core/enums/enums.dart';
 import 'package:campus_connect/core/failure.dart';
+import 'package:campus_connect/core/providers/firebase_providers.dart';
 import 'package:campus_connect/core/type_defs.dart';
 import 'package:campus_connect/models/post_model.dart';
 import 'package:campus_connect/models/user_model.dart';
-
-import '../../../core/providers/firebase_providers.dart';
 
 final userProfileRepositoryProvider = Provider((ref) {
   return UserProfileRepository(firestore: ref.watch(firestoreProvider));
@@ -35,19 +33,13 @@ class UserProfileRepository {
   }
 
   Stream<List<Post>> getUserPosts(String uid) {
-    return _posts
-        .where('uid', isEqualTo: uid)
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map(
-          (event) => event.docs
-              .map(
-                (e) => Post.fromMap(
-                  e.data() as Map<String, dynamic>,
-                ),
-              )
-              .toList(),
-        );
+    return _posts.where('uid', isEqualTo: uid).snapshots().map((event) {
+      final posts = event.docs
+          .map((e) => Post.fromMap(e.data() as Map<String, dynamic>))
+          .toList();
+      posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return posts;
+    });
   }
 
   FutureVoid updateUserKarma(UserModel user) async {

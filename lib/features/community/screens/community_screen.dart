@@ -12,8 +12,6 @@ class CommunityScreen extends ConsumerWidget {
   final String name;
   const CommunityScreen({super.key, required this.name});
 
-  // http://localhost:4000/r/flutter
-
   void navigateToModTools(BuildContext context) {
     Routemaster.of(context).push('/mod-tools/$name');
   }
@@ -65,12 +63,23 @@ class CommunityScreen extends ConsumerWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'r/${community.name}',
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
+                              Expanded(
+                                child: Text(
+                                  '${community.name}',
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
+                              ),
+                              IconButton(
+                                tooltip: 'Community QR Pass',
+                                onPressed: () {
+                                  Routemaster.of(context).push(
+                                    '/qr-pass/community/${community.name}?title=${Uri.encodeComponent(community.name)}',
+                                  );
+                                },
+                                icon: const Icon(Icons.qr_code_2),
                               ),
                               if (!isGuest)
                                 community.mods.contains(user.uid)

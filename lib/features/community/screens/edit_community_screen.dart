@@ -31,32 +31,34 @@ class _EditCommunityScreenState extends ConsumerState<EditCommunityScreen> {
   Uint8List? profileWebFile;
 
   void selectBannerImage() async {
-    final res = await pickImage();
+    final res = await showImageSourcePicker(context);
 
     if (res != null) {
       if (kIsWeb) {
+        final bytes = await res.readAsBytes();
         setState(() {
-          bannerWebFile = res.files.first.bytes;
+          bannerWebFile = bytes;
         });
       } else {
         setState(() {
-          bannerFile = File(res.files.first.path!);
+          bannerFile = res;
         });
       }
     }
   }
 
   void selectProfileImage() async {
-    final res = await pickImage();
+    final res = await showImageSourcePicker(context);
 
     if (res != null) {
       if (kIsWeb) {
+        final bytes = await res.readAsBytes();
         setState(() {
-          profileWebFile = res.files.first.bytes;
+          profileWebFile = bytes;
         });
       } else {
         setState(() {
-          profileFile = File(res.files.first.path!);
+          profileFile = res;
         });
       }
     }
@@ -80,7 +82,7 @@ class _EditCommunityScreenState extends ConsumerState<EditCommunityScreen> {
 
     return ref.watch(getCommunityByNameProvider(widget.name)).when(
           data: (community) => Scaffold(
-            backgroundColor: currentTheme.backgroundColor,
+            backgroundColor: currentTheme.scaffoldBackgroundColor,
             appBar: AppBar(
               title: const Text('Edit Community'),
               centerTitle: false,
@@ -110,7 +112,7 @@ class _EditCommunityScreenState extends ConsumerState<EditCommunityScreen> {
                                     dashPattern: const [10, 4],
                                     strokeCap: StrokeCap.round,
                                     color: currentTheme
-                                        .textTheme.bodyText2!.color!,
+                                        .textTheme.bodyMedium!.color!,
                                     child: Container(
                                       width: double.infinity,
                                       height: 150,
@@ -160,7 +162,7 @@ class _EditCommunityScreenState extends ConsumerState<EditCommunityScreen> {
                                                 radius: 32,
                                               ),
                                   ),
-                                ),
+                                )
                               ],
                             ),
                           ),

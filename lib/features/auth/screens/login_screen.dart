@@ -58,11 +58,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset EDU Password'),
+        title: const Text('Reset Password'),
         content: TextField(
           controller: resetController,
           decoration: const InputDecoration(
-            hintText: 'id@eastdelta.edu.bd',
+            hintText: 'Enter your email address',
             border: OutlineInputBorder(),
           ),
         ),
@@ -115,7 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Exclusive to @eastdelta.edu.bd students, faculty & staff',
+                        'Connect with students, faculty & campus communities',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.grey, fontSize: 13),
                       ),
@@ -132,7 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         DropdownButtonFormField<String>(
                           value: selectedRole,
                           decoration: const InputDecoration(
-                            labelText: 'Institutional Role',
+                            labelText: 'Campus Role',
                             border: OutlineInputBorder(),
                           ),
                           items: const [
@@ -153,8 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
-                          labelText:
-                              'EDU Email (e.g. 233032312@eastdelta.edu.bd)',
+                          labelText: 'Email Address',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -200,7 +199,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             .read(authControllerProvider.notifier)
                             .signInWithGoogle(context, true),
                         icon: Image.asset(Constants.googlePath, width: 28),
-                        label: const Text('Continue with EDU Google'),
+                        label: const Text('Continue with Google'),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
                         ),

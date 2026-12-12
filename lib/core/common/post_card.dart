@@ -1,10 +1,13 @@
 import 'package:any_link_preview/any_link_preview.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:campus_connect/core/common/error_text.dart';
 import 'package:campus_connect/core/common/loader.dart';
 import 'package:campus_connect/core/constants/constants.dart';
+import 'package:campus_connect/core/constants/firebase_constants.dart';
+import 'package:campus_connect/core/services/gemini_service.dart';
 import 'package:campus_connect/features/auth/controlller/auth_controller.dart';
 import 'package:campus_connect/features/community/controller/community_controller.dart';
 import 'package:campus_connect/features/post/controller/post_controller.dart';
@@ -43,11 +46,118 @@ class PostCard extends ConsumerWidget {
   }
 
   void navigateToCommunity(BuildContext context) {
-    Routemaster.of(context).push('/r/${post.communityName}');
+    Routemaster.of(context).push('/${post.communityName}');
   }
 
   void navigateToComments(BuildContext context) {
     Routemaster.of(context).push('/post/${post.id}/comments');
+  }
+
+  Future<void> _showAiSummarySheet(BuildContext context, WidgetRef ref) async {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return FutureBuilder<String>(
+          future: _generateSummary(ref),
+          builder: (context, snapshot) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_awesome,
+                          color: Colors.blueAccent.shade200,
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Summary',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    const SizedBox(height: 8),
+                    if (snapshot.connectionState == ConnectionState.waiting)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
+                        child: Center(
+                          child: Column(
+                            children: const [
+                              CircularProgressIndicator(),
+                              SizedBox(height: 12),
+                              Text('Summarizing post & discussion...'),
+                            ],
+                          ),
+                        ),
+                      )
+                    else if (snapshot.hasError)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          snapshot.error
+                              .toString()
+                              .replaceFirst('Exception: ', ''),
+                          style: const TextStyle(color: Colors.redAccent),
+                        ),
+                      )
+                    else
+                      SelectableText(
+                        snapshot.data ?? '',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<String> _generateSummary(WidgetRef ref) async {
+    List<String> commentTexts = [];
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection(FirebaseConstants.commentsCollection)
+          .where('postId', isEqualTo: post.id)
+          .limit(15)
+          .get()
+          .timeout(const Duration(seconds: 4));
+
+      commentTexts = snap.docs
+          .map((d) => (d.data()['text'] ?? '').toString().trim())
+          .where((t) => t.isNotEmpty)
+          .toList();
+    } catch (_) {}
+
+    return ref.read(geminiServiceProvider).summarizePost(
+          title: post.title,
+          communityName: post.communityName,
+          description: post.description,
+          link: post.link,
+          comments: commentTexts,
+        );
   }
 
   @override
@@ -55,8 +165,11 @@ class PostCard extends ConsumerWidget {
     final isTypeImage = post.type == 'image';
     final isTypeText = post.type == 'text';
     final isTypeLink = post.type == 'link';
+
     final user = ref.watch(userProvider)!;
     final isGuest = !user.isAuthenticated;
+    final availableAwards =
+        user.awards.isNotEmpty ? user.awards : Constants.awards.keys.toList();
 
     final currentTheme = ref.watch(themeNotifierProvider);
 
@@ -131,18 +244,22 @@ class PostCard extends ConsumerWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            'r/${post.communityName}',
-                                            style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
+                                          GestureDetector(
+                                            onTap: () =>
+                                                navigateToCommunity(context),
+                                            child: Text(
+                                              post.communityName,
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                           GestureDetector(
                                             onTap: () =>
                                                 navigateToUser(context),
                                             child: Text(
-                                              'u/${post.username}',
+                                              post.username,
                                               style:
                                                   const TextStyle(fontSize: 12),
                                             ),
@@ -152,14 +269,35 @@ class PostCard extends ConsumerWidget {
                                     ),
                                   ],
                                 ),
-                                if (post.uid == user.uid)
-                                  IconButton(
-                                    onPressed: () => deletePost(ref, context),
-                                    icon: Icon(
-                                      Icons.delete,
-                                      color: Pallete.redColor,
+                                Row(
+                                  children: [
+                                    ActionChip(
+                                      avatar: Icon(
+                                        Icons.auto_awesome,
+                                        size: 16,
+                                        color: Colors.blueAccent.shade200,
+                                      ),
+                                      label: const Text(
+                                        'Summarize',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      onPressed: () =>
+                                          _showAiSummarySheet(context, ref),
                                     ),
-                                  ),
+                                    if (post.uid == user.uid)
+                                      IconButton(
+                                        onPressed: () =>
+                                            deletePost(ref, context),
+                                        icon: Icon(
+                                          Icons.delete,
+                                          color: Pallete.redColor,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ],
                             ),
                             if (post.awards.isNotEmpty) ...[
@@ -172,9 +310,16 @@ class PostCard extends ConsumerWidget {
                                   itemBuilder:
                                       (BuildContext context, int index) {
                                     final award = post.awards[index];
-                                    return Image.asset(
-                                      Constants.awards[award]!,
-                                      height: 23,
+                                    final assetPath = Constants.awards[award];
+                                    if (assetPath == null) {
+                                      return const SizedBox();
+                                    }
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 4),
+                                      child: Image.asset(
+                                        assetPath,
+                                        height: 23,
+                                      ),
                                     );
                                   },
                                 ),
@@ -259,20 +404,25 @@ class PostCard extends ConsumerWidget {
                                       ),
                                     ],
                                   ),
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      onPressed: () =>
-                                          navigateToComments(context),
-                                      icon: const Icon(
-                                        Icons.comment,
-                                      ),
+                                InkWell(
+                                  onTap: () => navigateToComments(context),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 4,
                                     ),
-                                    Text(
-                                      '${post.commentCount == 0 ? 'Comment' : post.commentCount}',
-                                      style: const TextStyle(fontSize: 17),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.comment),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '${post.commentCount == 0 ? 'Comment' : post.commentCount}',
+                                          style: const TextStyle(fontSize: 17),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                                 ref
                                     .watch(getCommunityByNameProvider(
@@ -305,32 +455,59 @@ class PostCard extends ConsumerWidget {
                                               child: Padding(
                                                 padding:
                                                     const EdgeInsets.all(20),
-                                                child: GridView.builder(
-                                                  shrinkWrap: true,
-                                                  gridDelegate:
-                                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                                    crossAxisCount: 4,
-                                                  ),
-                                                  itemCount: user.awards.length,
-                                                  itemBuilder:
-                                                      (BuildContext context,
-                                                          int index) {
-                                                    final award =
-                                                        user.awards[index];
-
-                                                    return GestureDetector(
-                                                      onTap: () => awardPost(
-                                                          ref, award, context),
-                                                      child: Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(8.0),
-                                                        child: Image.asset(
-                                                            Constants.awards[
-                                                                award]!),
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    const Text(
+                                                      'Give Campus Award',
+                                                      style: TextStyle(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                       ),
-                                                    );
-                                                  },
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    GridView.builder(
+                                                      shrinkWrap: true,
+                                                      physics:
+                                                          const NeverScrollableScrollPhysics(),
+                                                      gridDelegate:
+                                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 4,
+                                                      ),
+                                                      itemCount: availableAwards
+                                                          .length,
+                                                      itemBuilder:
+                                                          (BuildContext context,
+                                                              int index) {
+                                                        final award =
+                                                            availableAwards[
+                                                                index];
+                                                        final assetPath =
+                                                            Constants
+                                                                .awards[award];
+                                                        if (assetPath == null) {
+                                                          return const SizedBox();
+                                                        }
+
+                                                        return GestureDetector(
+                                                          onTap: () =>
+                                                              awardPost(
+                                                                  ref,
+                                                                  award,
+                                                                  context),
+                                                          child: Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .all(8.0),
+                                                            child: Image.asset(
+                                                                assetPath),
+                                                          ),
+                                                        );
+                                                      },
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ),

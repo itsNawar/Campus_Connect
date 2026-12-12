@@ -22,21 +22,38 @@ class ProfileDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider)!;
+    final liveUser = ref.watch(getUserDataProvider(user.uid)).value ?? user;
 
     return Drawer(
       child: SafeArea(
         child: Column(
           children: [
             CircleAvatar(
-              backgroundImage: NetworkImage(user.profilePic),
+              backgroundImage: NetworkImage(liveUser.profilePic),
               radius: 70,
             ),
             const SizedBox(height: 10),
             Text(
-              'u/${user.name}',
+              liveUser.name,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                liveUser.role,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -44,7 +61,38 @@ class ProfileDrawer extends ConsumerWidget {
             ListTile(
               title: const Text('My Profile'),
               leading: const Icon(Icons.person),
-              onTap: () => navigateToUserProfile(context, user.uid),
+              onTap: () => navigateToUserProfile(context, liveUser.uid),
+            ),
+            ListTile(
+              title: const Text('Connect Friends'),
+              leading: const Icon(Icons.people),
+              trailing: liveUser.friendRequests.isNotEmpty
+                  ? CircleAvatar(
+                      radius: 11,
+                      backgroundColor: Pallete.redColor,
+                      child: Text(
+                        '${liveUser.friendRequests.length}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    )
+                  : null,
+              onTap: () => Routemaster.of(context).push('/friends'),
+            ),
+            ListTile(
+              title: const Text('My Campus QR Pass'),
+              leading: const Icon(Icons.qr_code),
+              onTap: () => Routemaster.of(context).push(
+                '/qr-pass/user/${liveUser.uid}?title=${Uri.encodeComponent(liveUser.name)}',
+              ),
+            ),
+            ListTile(
+              title: const Text('Scan QR Code'),
+              leading: const Icon(Icons.qr_code_scanner),
+              onTap: () => Routemaster.of(context).push('/qr-scan'),
             ),
             ListTile(
               title: const Text('Log Out'),

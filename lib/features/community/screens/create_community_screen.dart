@@ -51,7 +51,7 @@ class _CreateCommunityScreenState extends ConsumerState<CreateCommunityScreen> {
                     TextField(
                       controller: communityNameController,
                       decoration: const InputDecoration(
-                        hintText: 'r/Community_name',
+                        hintText: 'Community_name',
                         filled: true,
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.all(18),
@@ -62,10 +62,11 @@ class _CreateCommunityScreenState extends ConsumerState<CreateCommunityScreen> {
                     ElevatedButton(
                       onPressed: createCommunity,
                       style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          )),
+                        minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
                       child: const Text(
                         'Create community',
                         style: TextStyle(

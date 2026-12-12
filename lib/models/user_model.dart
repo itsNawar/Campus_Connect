@@ -9,6 +9,8 @@ class UserModel {
   final int karma;
   final List<String> awards;
   final String role; // 'Student', 'Faculty', or 'Staff'
+  final List<String> friends;
+  final List<String> friendRequests;
 
   UserModel({
     required this.name,
@@ -19,6 +21,8 @@ class UserModel {
     required this.karma,
     required this.awards,
     required this.role,
+    this.friends = const [],
+    this.friendRequests = const [],
   });
 
   UserModel copyWith({
@@ -30,6 +34,8 @@ class UserModel {
     int? karma,
     List<String>? awards,
     String? role,
+    List<String>? friends,
+    List<String>? friendRequests,
   }) {
     return UserModel(
       name: name ?? this.name,
@@ -40,6 +46,8 @@ class UserModel {
       karma: karma ?? this.karma,
       awards: awards ?? this.awards,
       role: role ?? this.role,
+      friends: friends ?? this.friends,
+      friendRequests: friendRequests ?? this.friendRequests,
     );
   }
 
@@ -53,6 +61,8 @@ class UserModel {
       'karma': karma,
       'awards': awards,
       'role': role,
+      'friends': friends,
+      'friendRequests': friendRequests,
     };
   }
 
@@ -66,12 +76,14 @@ class UserModel {
       karma: map['karma']?.toInt() ?? 0,
       awards: List<String>.from(map['awards'] ?? []),
       role: map['role'] ?? 'Student',
+      friends: List<String>.from(map['friends'] ?? []),
+      friendRequests: List<String>.from(map['friendRequests'] ?? []),
     );
   }
 
   @override
   String toString() {
-    return 'UserModel(name: $name, profilePic: $profilePic, banner: $banner, uid: $uid, isAuthenticated: $isAuthenticated, karma: $karma, awards: $awards, role: $role)';
+    return 'UserModel(name: $name, profilePic: $profilePic, banner: $banner, uid: $uid, isAuthenticated: $isAuthenticated, karma: $karma, awards: $awards, role: $role, friends: $friends, friendRequests: $friendRequests)';
   }
 
   @override
@@ -86,7 +98,9 @@ class UserModel {
         other.isAuthenticated == isAuthenticated &&
         other.karma == karma &&
         listEquals(other.awards, awards) &&
-        other.role == role;
+        other.role == role &&
+        listEquals(other.friends, friends) &&
+        listEquals(other.friendRequests, friendRequests);
   }
 
   @override
@@ -98,6 +112,8 @@ class UserModel {
         isAuthenticated.hashCode ^
         karma.hashCode ^
         awards.hashCode ^
-        role.hashCode;
+        role.hashCode ^
+        friends.hashCode ^
+        friendRequests.hashCode;
   }
 }
