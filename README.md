@@ -74,7 +74,7 @@ You can install and test the compiled standalone Android release build directly 
 
 | QR Pass Generator | Live QR Scanner | Real-Time Notifications |
 | :---: | :---: | :---: |
-| <img src="screenshots/qr_pass.png" width="200" alt="QR Pass Screen"/> | <img src="screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="screenshots/notification.png" width="200" alt="Notifications Screen"/> |
+| <img src="screenshots/qr_pass.jpeg" width="200" alt="QR Pass Screen"/> | <img src="screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="screenshots/notification.png" width="200" alt="Notifications Screen"/> |
 
 ---
 
