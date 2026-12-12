@@ -70,7 +70,7 @@ You can install and test the compiled standalone Android build directly on any A
 
 | Domain Login | Campus Feed & AI TL;DR | Community View | User Profile |
 | :---: | :---: | :---: | :---: |
-| <img src="Campus_Connect/screenshots/login.png" width="200" alt="Login Screen"/> | <img src="Campus_Connect/screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="Campus_Connect/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="Campus_Connect/screenshots/profile.png" width="200" alt="Profile Screen"/> |
+| <img src="screenshots/login.png" width="200" alt="Login Screen"/> | <img src="screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="Campus_Connect/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="Campus_Connect/screenshots/profile.png" width="200" alt="Profile Screen"/> |
 
 | QR Pass Generator | Live QR Scanner | Real-Time Notifications |
 | :---: | :---: | :---: |
