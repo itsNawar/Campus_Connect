@@ -1,4 +1,4 @@
-<div align="center"> <!-- Replace the path below with your actual app logo or banner --> <img src="assets/images/banner.png" alt="EDU Campus Connect Banner" width="100%" />
+<div align="center"> <!-- App Preview Banner --> <img src="docs/screenshots/home_feed.png" alt="EDU Campus Connect Home Feed Preview" width="260" />
 
 # 🎓 EDU Campus Connect
 
@@ -6,13 +6,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev) [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) [![Riverpod](https://img.shields.io/badge/State_Management-Riverpod_2.0-2D3748)](https://riverpod.dev) [![Gemini AI](https://img.shields.io/badge/AI-Gemini_1.5_Flash-8E75B2?logo=google-gemini&logoColor=white)](https://ai.google.dev)
 
-[📥 **Download Release APK (Google Drive)**](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link) • [📦 **GitHub Releases**](https://github.com/itsNawar/Campus_Connect/releases) • [📄 **Project Proposal**](docs/Project_Proposal.pdf) </div>
-
----
-
-## 📱 App Demo & Preview
-
-<div align="center"> <!-- Replace with a GIF or side-by-side screen preview of your app in action --> <img src="docs/screenshots/app_demo.gif" alt="EDU Campus Connect App Walkthrough" width="320" /> </div>
+[📥 **Download Release APK (Google Drive)**](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link) • [📦 **GitHub Releases**](https://github.com/itsNawar/Campus_Connect/releases) • [📸 **Screenshots Folder**](https://github.com/itsNawar/Campus_Connect/tree/main/docs/screenshots) </div>
 
 ---
 
@@ -33,7 +27,7 @@ You can install and test the compiled standalone Android build directly on any A
 | :--- | :--- | :--- | :--- |
 | **Frontend Framework** | Flutter & Dart | `3.x` / `3.x` | Cross-platform native UI for Android & iOS (Material 3) |
 | **State Management** | `flutter_riverpod` | `^2.x.x` | Reactive state, dependency injection, and caching |
-| **Routing & Deep Links** | `routemaster` | `^1.0.1` | Declarative URL-based routing and QR deep-linking |
+| **Routing & Deep Links** | `routemaster` | `^1.0.1` | Declarative URL-based routing (`loggedOutRoute` & `loggedInRoute`) |
 | **Authentication** | `firebase_auth` & `google_sign_in` | `^4.x.x` / `^6.x.x` | `@eastdelta.edu.bd` domain verification & Google Workspace auth |
 | **Cloud Database & Media** | `cloud_firestore` & `firebase_storage` | `^4.x.x` / `^11.x.x` | Real-time feeds, communities, profiles, and media hosting |
 | **Generative AI** | `google_generative_ai` / `firebase_vertexai` | `^0.4.x` | Gemini 1.5 Flash engine for 3-bullet "TL;DR" post summaries |
@@ -51,37 +45,36 @@ You can install and test the compiled standalone Android build directly on any A
 * Enforces registration and login exclusively for verified `@eastdelta.edu.bd` email addresses via Firebase Auth verification links and EDU Google Workspace Sign-In.
 * Assigns role-based permissions (**Student**, **Faculty**, **Staff**) stored in Cloud Firestore.
 
-### 2. Dynamic Campus Feeds & Multi-Format Posts
+### 2. Dynamic Campus Feeds & AI "TL;DR" Summarizer
 
-* Real-time campus and community feeds supporting text, web links, and camera/gallery image uploads.
-* Interactive engagement with upvotes/downvotes, karma points tracking, awards, and threaded comments.
+* Real-time campus and community feeds supporting text, web links, and camera/gallery image uploads, complete with upvotes/downvotes, karma tracking, awards, and comments.
+* Integrated **Google Gemini 1.5 Flash** summarizes lengthy academic threads into 3 concise bullet points with a single tap.
 
-### 3. AI-Powered "TL;DR" Post Summarizer
-
-* Integrated **Google Gemini 1.5 Flash** summarizes lengthy academic threads and announcements into 3 concise bullet points with a single tap.
-
-### 4. Structured Communities & Campus Directory
+### 3. Structured Communities & Campus Directory
 
 * Create and manage departmental, course-level, or club-based communities with custom banners, avatars, and role-based moderation tools.
-* Browse all groups in the **All Campus Communities Directory** with live member counts and one-tap join.
+* Browse all groups in the **All Campus Communities Directory** (`CommunityListDrawer`) with live member counts and one-tap join.
 
-### 5. QR Code Passes & Live Scanner
+### 4. User Profiles, Connect Friends & Real-Time Notifications
 
-* Generates unique QR passes for user profiles and communities.
-* Built-in live camera and gallery QR scanner navigates directly to the scanned profile or community page.
-
-### 6. Connect Friends & Real-Time Notifications
-
-* **Connect Friends System:** Search verified EDU members, send/accept/decline connection requests, and view mutual connection counts.
+* Role-tagged profiles displaying karma points, joined communities, mutual connections, and Light/Dark theme switching (`Pallete`).
+* **Connect Friends System:** Search verified EDU members, send/accept/decline connection requests, and track mutual connections.
 * **Real-Time Notifications:** Live in-app notification center with unread badges paired with Android 13 status-bar heads-up alerts.
 
-| Authentication | Campus Feed & AI TL;DR | Communities Directory |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/auth_screen.png" width="220" alt="Auth Screen"/> | <img src="docs/screenshots/feed_ai_screen.png" width="220" alt="Feed Screen"/> | <img src="docs/screenshots/communities_screen.png" width="220" alt="Communities Screen"/> |
+### 5. QR Code Passes & Live Camera/Gallery Scanner
 
-| QR Pass & Scanner | Connect Friends | Notifications & Dark Mode |
+* Generates unique scannable QR passes (`QrGeneratorScreen`) for user profiles and communities.
+* Built-in live camera and gallery QR scanner (`QrScannerScreen`) navigates directly to the scanned profile or community page.
+
+### 📸 App Screenshots
+
+| Domain Login | Campus Feed & AI TL;DR | Community View | User Profile |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/login.png" width="200" alt="Login Screen"/> | <img src="docs/screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="docs/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="docs/screenshots/profile.png" width="200" alt="Profile Screen"/> |
+
+| QR Pass Generator | Live QR Scanner | Real-Time Notifications |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/qr_screen.png" width="220" alt="QR Screen"/> | <img src="docs/screenshots/friends_screen.png" width="220" alt="Friends Screen"/> | <img src="docs/screenshots/notifications_screen.png" width="220" alt="Notifications Screen"/> |
+| <img src="docs/screenshots/qr_pass.jpeg" width="200" alt="QR Pass Screen"/> | <img src="docs/screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="docs/screenshots/notifications.png" width="200" alt="Notifications Screen"/> |
 
 ---
 
@@ -89,32 +82,39 @@ You can install and test the compiled standalone Android build directly on any A
 
 EDU Campus Connect follows a **Feature-First Layered Architecture** combined with **Riverpod 2.0** for unidirectional data flow and clean separation of concerns:
 
-* **UI Layer (`screens/`, `widgets/`):** Consumes `AsyncValue` states via `ConsumerWidget` / `ConsumerStatefulWidget` to render loading, error, and data states reactively.
-* **Controller / State Layer (`controller/`):** `StateNotifier` and `AsyncNotifier` providers manage business logic, loading states, and user feedback (snackbars/navigation).
+* **UI Layer (`screens/`, `widgets/`):** Consumes `AsyncValue` states via `ConsumerWidget` / `ConsumerStatefulWidget` to render loading, error, and data states reactively across responsive mobile and tablet layouts.
+* **Controller / State Layer (`controller/`):** `StateNotifier` and `AsyncNotifier` providers (e.g., `AuthController`) manage business logic, loading states, and user feedback (snackbars/navigation).
 * **Repository Layer (`repository/`):** Abstracts Firebase Auth, Cloud Firestore streams/queries, Firebase Storage uploads, and Gemini API calls away from the UI.
 
 ### Folder Structure
 
 ```text
-lib/
-├── core/
-│   ├── common/          # Reusable UI widgets (loaders, error text, custom buttons)
-│   ├── constants/       # App constants, Firebase collection names, default avatars/banners
-│   ├── enums/           # Enums for user roles, notification types, post formats
-│   ├── providers/       # Global Firebase, Storage, and Gemini AI providers
-│   └── utils/           # Image picker helpers, domain validators (@eastdelta.edu.bd)
-├── features/
-│   ├── auth/            # Login, registration, email verification, role assignment
-│   ├── community/       # Community creation, mod tools, all-communities directory
-│   ├── feed/            # Home feed, post creation, voting, comments, Gemini TL;DR
-│   ├── friends/         # Member search, connection requests, mutual counts
-│   ├── notifications/   # Local heads-up alerts & in-app notification center
-│   ├── qr/              # QR generator & camera/gallery scanner
-│   └── user_profile/    # User profiles, karma tracking, theme switcher
-├── models/              # Immutable data models (UserModel, Community, Post, Notification)
-├── theme/               # Material 3 Light & Dark theme configurations
-├── router.dart          # Routemaster declarative route definitions
-└── main.dart            # App entry point, Firebase & notification initialization
+Campus_Connect/
+├── android/                   # Android native configuration, Gradle scripts & google-services.json
+├── ios/                       # iOS native configuration & GoogleService-Info.plist
+├── docs/
+│   └── screenshots/           # App screenshots used in README.md
+├── lib/
+│   ├── core/                  # Shared widgets (PostCard, Loader, ErrorText), constants, utilities & Firebase providers
+│   ├── features/
+│   │   ├── auth/              # Authentication screens, AuthController (StateNotifier), AuthRepository
+│   │   ├── community/         # Community creation, Mod Tools, member management, community feed
+│   │   ├── feed/              # Main campus feed stream & filtering logic
+│   │   ├── friends/           # Peer directory, friend request sending/accepting
+│   │   ├── home/              # HomeScreen shell, CommunityListDrawer, ProfileDrawer, SearchDelegate
+│   │   ├── notifications/     # In-app & local status-bar notification handlers
+│   │   ├── post/              # Post creation (text/image/link), voting, comments, AI summarization
+│   │   ├── qr/                # QrGeneratorScreen & QrScannerScreen (camera + gallery)
+│   │   └── user_profile/      # User profile view, role badges, profile editing
+│   ├── models/                # Immutable data models (UserModel, Community, Post, Comment) with toMap/fromMap
+│   ├── responsive/            # Responsive layout wrappers for mobile and tablet screens
+│   ├── theme/                 # Light & Dark ThemeData definitions (Pallete)
+│   ├── firebase_options.dart  # FlutterFire platform configuration
+│   ├── router.dart            # Routemaster loggedOutRoute & loggedInRoute maps
+│   └── main.dart              # App entry point & auth state listener
+├── test/                      # Automated unit and widget tests
+├── pubspec.yaml               # Project dependencies and Flutter SDK constraints
+└── README.md                  # Project documentation
 ```
 
 ---
@@ -125,7 +125,7 @@ lib/
 
 * **Flutter SDK:** `>=3.19.0` (Dart `>=3.3.0`) — [Install Flutter](https://docs.flutter.dev/get-started/install)
 * **Android Studio / Xcode:** Android SDK (`minSdkVersion 21`, `compileSdkVersion 34`) or Xcode (for iOS Simulator on macOS)
-* **Firebase CLI / FlutterFire CLI** (optional, for regenerating Firebase options)
+* **Firebase CLI / FlutterFire CLI** (optional, for regenerating `firebase_options.dart`)
 * **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
 
 ### 1. Clone the Repository
