@@ -6,7 +6,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.3.4-02569B?logo=flutter&logoColor=white)](https://flutter.dev) [![Dart](https://img.shields.io/badge/Dart-%3E%3D2.18.2-0175C2?logo=dart&logoColor=white)](https://dart.dev) [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) [![Riverpod](https://img.shields.io/badge/State_Management-Riverpod_2.x-2D3748)](https://riverpod.dev) [![Gemini AI](https://img.shields.io/badge/AI-Post_Summarizer-8E75B2?logo=google-gemini&logoColor=white)](https://ai.google.dev)
 
-[📥 **Download Release APK (Google Drive)**](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link) • [📦 **GitHub Releases**](https://github.com/itsNawar/Campus_Connect/releases) • [📸 **Screenshots Folder**](https://github.com/itsNawar/Campus_Connect/tree/main/docs/screenshots) </div>
+[📥 **Download Release APK (Google Drive)**](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link) • [📦 **GitHub Releases**](https://github.com/itsNawar/Campus_Connect) • [📸 **Screenshots Folder**](https://github.com/itsNawar/Campus_Connect/tree/main/screenshots) </div>
 
 ---
 
@@ -15,7 +15,7 @@
 You can install and test the compiled standalone Android release build directly on any Android device (`minSdkVersion 21` / Android 5.0+, `targetSdkVersion 33`):
 
 * **Google Drive (Direct Download):** [Download `app-release.apk`](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link)
-* **GitHub Releases:** [View Releases on `itsNawar/Campus_Connect`](https://github.com/itsNawar/Campus_Connect/releases)
+* **GitHub Releases:** [View Releases on `itsNawar/Campus_Connect`](https://github.com/itsNawar/Campus_Connect)
 
 > **Note:** Registration and sign-in strictly require a verified `@eastdelta.edu.bd` institutional email address.
 
