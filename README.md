@@ -1,10 +1,10 @@
-<div align="center"> <!-- App Preview Banner --> <img src="docs/screenshots/home_feed.png" alt="EDU Campus Connect Home Feed Preview" width="260" />
+<div align="center"> <!-- App Preview Banner --> <img src="screenshots/home_feed.png" alt="EDU Campus Connect Home Feed Preview" width="260" />
 
 # 🎓 EDU Campus Connect
 
-**An exclusive, domain-verified cross-platform mobile community application for East Delta University students, faculty, and staff.**
+**An exclusive, domain-verified cross-platform mobile community, campus engagement, and event-pass application for East Delta University students, faculty, and staff.**
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev) [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) [![Riverpod](https://img.shields.io/badge/State_Management-Riverpod_2.0-2D3748)](https://riverpod.dev) [![Gemini AI](https://img.shields.io/badge/AI-Gemini_1.5_Flash-8E75B2?logo=google-gemini&logoColor=white)](https://ai.google.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.3.4-02569B?logo=flutter&logoColor=white)](https://flutter.dev) [![Dart](https://img.shields.io/badge/Dart-%3E%3D2.18.2-0175C2?logo=dart&logoColor=white)](https://dart.dev) [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) [![Riverpod](https://img.shields.io/badge/State_Management-Riverpod_2.x-2D3748)](https://riverpod.dev) [![Gemini AI](https://img.shields.io/badge/AI-Post_Summarizer-8E75B2?logo=google-gemini&logoColor=white)](https://ai.google.dev)
 
 [📥 **Download Release APK (Google Drive)**](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link) • [📦 **GitHub Releases**](https://github.com/itsNawar/Campus_Connect/releases) • [📸 **Screenshots Folder**](https://github.com/itsNawar/Campus_Connect/tree/main/docs/screenshots) </div>
 
@@ -12,12 +12,12 @@
 
 ## 📥 Release APK Download
 
-You can install and test the compiled standalone Android build directly on any Android device (`minSdkVersion 21` / Android 5.0+):
+You can install and test the compiled standalone Android release build directly on any Android device (`minSdkVersion 21` / Android 5.0+, `targetSdkVersion 33`):
 
 * **Google Drive (Direct Download):** [Download `app-release.apk`](https://drive.google.com/file/d/14zcy7m_lCPilxyxQscJ7b5iX2_U1n4La/view?usp=drive_link)
 * **GitHub Releases:** [View Releases on `itsNawar/Campus_Connect`](https://github.com/itsNawar/Campus_Connect/releases)
 
-> **Note:** Registration and sign-in strictly require a verified `@eastdelta.edu.bd` email address.
+> **Note:** Registration and sign-in strictly require a verified `@eastdelta.edu.bd` institutional email address.
 
 ---
 
@@ -25,79 +25,79 @@ You can install and test the compiled standalone Android build directly on any A
 
 | Layer | Technology / Package | Version | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Frontend Framework** | Flutter & Dart | `3.x` / `3.x` | Cross-platform native UI for Android & iOS (Material 3) |
-| **State Management** | `flutter_riverpod` | `^2.x.x` | Reactive state, dependency injection, and caching |
-| **Routing & Deep Links** | `routemaster` | `^1.0.1` | Declarative URL-based routing (`loggedOutRoute` & `loggedInRoute`) |
-| **Authentication** | `firebase_auth` & `google_sign_in` | `^4.x.x` / `^6.x.x` | `@eastdelta.edu.bd` domain verification & Google Workspace auth |
-| **Cloud Database & Media** | `cloud_firestore` & `firebase_storage` | `^4.x.x` / `^11.x.x` | Real-time feeds, communities, profiles, and media hosting |
-| **Generative AI** | `google_generative_ai` / `firebase_vertexai` | `^0.4.x` | Gemini 1.5 Flash engine for 3-bullet "TL;DR" post summaries |
-| **QR Generation & Scan** | `qr_flutter` & `mobile_scanner` | `^4.x.x` / `^5.x.x` | Profile/community QR passes & live camera/gallery scanning |
-| **Local Notifications** | `flutter_local_notifications` | `^17.x.x` | Android 13+ status-bar heads-up alerts & in-app unread badges |
-| **Hardware & Local Storage** | `image_picker` & `shared_preferences` | `^1.x.x` / `^2.x.x` | Camera/gallery uploads & Light/Dark theme persistence |
-| **Testing** | `flutter_test` | SDK | Automated unit and widget verification |
+| **Framework & Language** | Flutter & Dart | `3.3.4` / `>=2.18.2` | Cross-platform native compilation for Android & iOS (Material 3) |
+| **State Management** | `flutter_riverpod` | `^2.x` | `Provider`, `StreamProvider`, `FutureProvider`, and `StateNotifier` controllers |
+| **Navigation & Routing** | `routemaster` | `^1.0.1` | Declarative URL-based routing (`loggedOutRoute` and `loggedInRoute` guards) |
+| **Authentication** | `firebase_auth` & `google_sign_in` | `^4.x` / `^6.x` | `@eastdelta.edu.bd` domain verification, password reset & Google Sign-In |
+| **Cloud Database & Media** | `cloud_firestore` & `firebase_storage` | `^4.x` / `^11.x` | Real-time NoSQL database and cloud media storage |
+| **AI Summarization** | Google Gemini / LLM API | — | On-demand "Summarize" action on feed cards for concise thread takeaways |
+| **QR Hardware** | `qr_flutter` & `mobile_scanner` | `^4.x` / `^5.x` | QR pass rendering & live camera/gallery QR decoding |
+| **Notifications** | `flutter_local_notifications` | `^17.x` | Native Android status-bar heads-up alerts & in-app unread badges |
+| **Media & Local Storage** | `file_picker`, `image_picker` & `shared_preferences` | — | Camera/gallery uploads & Light/Dark theme persistence |
+| **Testing** | `flutter_test` | SDK | Automated unit and widget test suite |
 
 ---
 
 ## ✨ Features & Screenshots
 
-### 1. Domain-Restricted Institutional Authentication
+### 1. Institutional Role-Based Authentication
 
-* Enforces registration and login exclusively for verified `@eastdelta.edu.bd` email addresses via Firebase Auth verification links and EDU Google Workspace Sign-In.
-* Assigns role-based permissions (**Student**, **Faculty**, **Staff**) stored in Cloud Firestore.
+* Supports Email/Password registration/login and Google Sign-In (`firebase_auth` & `google_sign_in`), including password reset and persistent auth sessions.
+* Strictly enforces `@eastdelta.edu.bd` domain validation and automatically detects/assigns institutional roles (**Student** vs. **Faculty**) stored in Cloud Firestore and displayed as profile badges.
 
-### 2. Dynamic Campus Feeds & AI "TL;DR" Summarizer
+### 2. Dynamic Campus Feed & AI Post Summarizer
 
-* Real-time campus and community feeds supporting text, web links, and camera/gallery image uploads, complete with upvotes/downvotes, karma tracking, awards, and comments.
-* Integrated **Google Gemini 1.5 Flash** summarizes lengthy academic threads into 3 concise bullet points with a single tap.
+* Real-time campus and community feeds supporting **Text**, **Link**, and **Image** posts (uploaded via `file_picker` / camera to Firebase Storage), complete with upvotes/downvotes, karma tracking, awards, and threaded comments.
+* Integrated **AI Post Summarizer** (`Summarize` button on feed cards) that condenses lengthy campus announcements and discussions into quick, concise takeaways.
 
-### 3. Structured Communities & Campus Directory
+### 3. Campus Communities & Moderation (`Mod Tools`)
 
-* Create and manage departmental, course-level, or club-based communities with custom banners, avatars, and role-based moderation tools.
-* Browse all groups in the **All Campus Communities Directory** (`CommunityListDrawer`) with live member counts and one-tap join.
+* Browse **All Campus Communities** and **My Communities**, join or leave groups, and create new departmental, course, or club communities with custom avatars and banners.
+* Community creators and moderators have dedicated **Mod Tools** to manage community descriptions, banners, and member permissions.
 
-### 4. User Profiles, Connect Friends & Real-Time Notifications
+### 4. Peer Connections (`Connect Friends`) & Real-Time Notifications
 
-* Role-tagged profiles displaying karma points, joined communities, mutual connections, and Light/Dark theme switching (`Pallete`).
-* **Connect Friends System:** Search verified EDU members, send/accept/decline connection requests, and track mutual connections.
-* **Real-Time Notifications:** Live in-app notification center with unread badges paired with Android 13 status-bar heads-up alerts.
+* **Connect Friends:** Peer directory allowing verified EDU members to search users, send/accept/decline friend requests, and view mutual connections.
+* **Real-Time Notifications:** Combines an in-app notification center (with live unread badge counters) and native Android status-bar heads-up alerts via `flutter_local_notifications`.
+* **Adaptive UI & Theme Switching:** Responsive layout support for mobile and tablet screens, with instant Light and Dark mode switching (`Pallete`).
 
-### 5. QR Code Passes & Live Camera/Gallery Scanner
+### 5. Campus QR Passes & Live Camera/Gallery Scanner
 
-* Generates unique scannable QR passes (`QrGeneratorScreen`) for user profiles and communities.
-* Built-in live camera and gallery QR scanner (`QrScannerScreen`) navigates directly to the scanned profile or community page.
+* **QR Pass Generator (`QrGeneratorScreen`):** Generates unique scannable QR codes (`qr_flutter`) for personal user profiles and campus communities.
+* **QR Scanner (`QrScannerScreen`):** Scans QR codes using either the live device camera (`mobile_scanner`) or saved gallery images, routing users directly to the scanned profile or community.
 
 ### 📸 App Screenshots
 
-| Domain Login | Campus Feed & AI TL;DR | Community View | User Profile |
+| Domain Login | Campus Feed & AI Summarize | Community View | User Profile |
 | :---: | :---: | :---: | :---: |
-| <img src="screenshots/login.png" width="200" alt="Login Screen"/> | <img src="screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="Campus_Connect/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="Campus_Connect/screenshots/profile.png" width="200" alt="Profile Screen"/> |
+| <img src="screenshots/login.png" width="200" alt="Login Screen"/> | <img src="screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="screenshots/community.png" width="200" alt="Community Screen"/> | <img src="screenshots/profile.png" width="200" alt="Profile Screen"/> |
 
 | QR Pass Generator | Live QR Scanner | Real-Time Notifications |
 | :---: | :---: | :---: |
-| <img src="Campus_Connect/screenshots/qr_pass.jpeg" width="200" alt="QR Pass Screen"/> | <img src="Campus_Connect/screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="Campus_Connect/screenshots/notifications.png" width="200" alt="Notifications Screen"/> |
+| <img src="screenshots/qr_pass.png" width="200" alt="QR Pass Screen"/> | <img src="screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="screenshots/notification.png" width="200" alt="Notifications Screen"/> |
 
 ---
 
 ## 🏗️ Architecture Overview
 
-EDU Campus Connect follows a **Feature-First Layered Architecture** combined with **Riverpod 2.0** for unidirectional data flow and clean separation of concerns:
+EDU Campus Connect uses a **Feature-First Layered Architecture** separating UI widgets, Riverpod state controllers, and Firebase data repositories:
 
 * **UI Layer (`screens/`, `widgets/`):** Consumes `AsyncValue` states via `ConsumerWidget` / `ConsumerStatefulWidget` to render loading, error, and data states reactively across responsive mobile and tablet layouts.
-* **Controller / State Layer (`controller/`):** `StateNotifier` and `AsyncNotifier` providers (e.g., `AuthController`) manage business logic, loading states, and user feedback (snackbars/navigation).
-* **Repository Layer (`repository/`):** Abstracts Firebase Auth, Cloud Firestore streams/queries, Firebase Storage uploads, and Gemini API calls away from the UI.
+* **Controller / State Layer (`controller/`):** `StateNotifier` and `AsyncNotifier` providers (e.g., `AuthController`) manage business logic, loading states, and user feedback.
+* **Repository Layer (`repository/`):** Abstracts Firebase Auth, Cloud Firestore streams/queries, Firebase Storage uploads, and AI summarization calls away from the UI.
 
 ### Folder Structure
 
 ```text
 Campus_Connect/
-├── android/                   # Android native configuration, Gradle scripts & google-services.json
-├── ios/                       # iOS native configuration & GoogleService-Info.plist
+├── android/                   # Android native build config, Gradle scripts & google-services.json
+├── ios/                       # iOS native build config & GoogleService-Info.plist
 ├── docs/
-│   └── screenshots/           # App screenshots used in README.md
+│   └── screenshots/           # App UI captures (login, home_feed, community, qr_pass, qr_scan, profile, notification)
 ├── lib/
 │   ├── core/                  # Shared widgets (PostCard, Loader, ErrorText), constants, utilities & Firebase providers
 │   ├── features/
-│   │   ├── auth/              # Authentication screens, AuthController (StateNotifier), AuthRepository
+│   │   ├── auth/              # Login/signup screens, AuthController, AuthRepository
 │   │   ├── community/         # Community creation, Mod Tools, member management, community feed
 │   │   ├── feed/              # Main campus feed stream & filtering logic
 │   │   ├── friends/           # Peer directory, friend request sending/accepting
@@ -112,9 +112,9 @@ Campus_Connect/
 │   ├── firebase_options.dart  # FlutterFire platform configuration
 │   ├── router.dart            # Routemaster loggedOutRoute & loggedInRoute maps
 │   └── main.dart              # App entry point & auth state listener
-├── test/                      # Automated unit and widget tests
-├── pubspec.yaml               # Project dependencies and Flutter SDK constraints
-└── README.md                  # Project documentation
+├── test/                      # Unit and widget test suite
+├── pubspec.yaml               # Dependencies and SDK constraints
+└── README.md                  # Repository documentation
 ```
 
 ---
@@ -123,8 +123,8 @@ Campus_Connect/
 
 ### Prerequisites
 
-* **Flutter SDK:** `>=3.19.0` (Dart `>=3.3.0`) — [Install Flutter](https://docs.flutter.dev/get-started/install)
-* **Android Studio / Xcode:** Android SDK (`minSdkVersion 21`, `compileSdkVersion 34`) or Xcode (for iOS Simulator on macOS)
+* **Flutter SDK:** `3.3.4` or higher (Dart `>=2.18.2`) — [Install Flutter](https://docs.flutter.dev/get-started/install)
+* **Android Studio / Xcode:** Android SDK (`minSdkVersion 21`, `targetSdkVersion 33`) or Xcode (for iOS Simulator on macOS)
 * **Firebase CLI / FlutterFire CLI** (optional, for regenerating `firebase_options.dart`)
 * **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
 
@@ -147,7 +147,7 @@ Because Firebase configuration files and API keys are excluded from version cont
 
 1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
 2. Enable **Authentication** (Email/Password & Google Sign-In), **Cloud Firestore**, and **Firebase Storage**.
-3. **Android Setup:** Register an Android app with your package name, download `google-services.json`, and place it in:
+3. **Android Setup:** Register an Android app with your package name, verify `apply plugin: 'com.google.gms.google-services'` is present in `android/app/build.gradle`, download `google-services.json`, and place it in:
 
    ```text
    android/app/google-services.json
@@ -157,7 +157,7 @@ Because Firebase configuration files and API keys are excluded from version cont
    ```text
    ios/Runner/GoogleService-Info.plist
    ```
-5. **Gemini API Key:** Pass your Gemini API key at runtime via `--dart-define` (or add it to your `.env` file if using `flutter_dotenv`):
+5. **AI API Key:** Pass your Gemini API key at runtime via `--dart-define`:
 
    ```bash
    flutter run --dart-define=GEMINI_API_KEY=your_api_key_here
@@ -165,7 +165,7 @@ Because Firebase configuration files and API keys are excluded from version cont
 
 ### 4. Build Release APK
 
-To reproduce the standalone release build (`multiDexEnabled` and `minSdkVersion 21` configured in `android/app/build.gradle`):
+To reproduce the standalone release build (`multiDexEnabled`, `minSdkVersion 21`, `targetSdkVersion 33` configured in `android/app/build.gradle`):
 
 ```bash
 flutter build apk --release --dart-define=GEMINI_API_KEY=your_api_key_here
@@ -181,7 +181,7 @@ flutter test
 
 ---
 
-## 👥 Team & Course Information
+## 👥 Developer & Course Information
 
 * **Course:** CSE 464 — Mobile App Development (Section 1)
 * **Institution:** Department of Computer Science and Engineering, East Delta University
@@ -189,7 +189,7 @@ flutter test
 
 | Name | Student ID | Role | GitHub |
 | :--- | :--- | :--- | :--- |
-| **Noushin Nawar** | `233032312` | Full-Stack Flutter Developer, UI/UX Designer & AI Integration | [@itsNawar](https://github.com/itsNawar) |
+| **Noushin Nawar Afra** | `233032312` | Solo Developer (Full-Stack Flutter, Riverpod, Firebase, UI/UX, QR/Notifications & AI Integration) | [@itsNawar](https://github.com/itsNawar) |
 
 ---
 
