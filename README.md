@@ -70,11 +70,11 @@ You can install and test the compiled standalone Android build directly on any A
 
 | Domain Login | Campus Feed & AI TL;DR | Community View | User Profile |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/login.png" width="200" alt="Login Screen"/> | <img src="docs/screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="docs/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="docs/screenshots/profile.png" width="200" alt="Profile Screen"/> |
+| <img src="Campus_Connect/screenshots/login.png" width="200" alt="Login Screen"/> | <img src="Campus_Connect/screenshots/home_feed.png" width="200" alt="Home Feed Screen"/> | <img src="Campus_Connect/screenshots/community.png" width="200" alt="Community Screen"/> | <img src="Campus_Connect/screenshots/profile.png" width="200" alt="Profile Screen"/> |
 
 | QR Pass Generator | Live QR Scanner | Real-Time Notifications |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/qr_pass.jpeg" width="200" alt="QR Pass Screen"/> | <img src="docs/screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="docs/screenshots/notifications.png" width="200" alt="Notifications Screen"/> |
+| <img src="Campus_Connect/screenshots/qr_pass.jpeg" width="200" alt="QR Pass Screen"/> | <img src="Campus_Connect/screenshots/qr_scan.png" width="200" alt="QR Scanner Screen"/> | <img src="Campus_Connect/screenshots/notifications.png" width="200" alt="Notifications Screen"/> |
 
 ---
 
